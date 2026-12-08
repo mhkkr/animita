@@ -10,6 +10,7 @@ import LoginController from "~/features/oauth/components/Controller";
 import { authOptions } from "~/features/oauth/auth";
 
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import NavigationProgress from "~/components/NavigationProgress";
 import StorageMigration from "~/components/StorageMigration";
 
@@ -68,6 +69,7 @@ export default async function RootLayout({
         <StorageMigration />
         <NavigationProgress />
         <Analytics />
+        <SpeedInsights/>
         <ApolloProviderWrapper>
           <SessionProviderWrapper session={session}>
             <LoginController>
