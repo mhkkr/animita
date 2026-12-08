@@ -44,7 +44,7 @@ function Detail({ entry, now }: { entry: EntriesByDay; now: number }) {
                 <Thumbnail work={item?.work} view="list" />
               </Link>
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs dark:text-white/70">
                 <StatusLabel statusId={item?.status?.state} />
                 {startedAt ? (
@@ -56,7 +56,7 @@ function Detail({ entry, now }: { entry: EntriesByDay; now: number }) {
                   <p>{nextProgram.channel.name}</p>
                 )}
               </div>
-              <p className="mt-1 font-bold">
+              <p className="mt-1 font-bold wrap-anywhere">
                 <Link className="inline-block" href={`/anime/${item?.work.annictId}`}>{item?.work.title}</Link>
               </p>
               {nextProgram && item?.work.annictId && nextProgram.episode?.annictId && (
@@ -68,7 +68,7 @@ function Detail({ entry, now }: { entry: EntriesByDay; now: number }) {
                       episodeAnnictId={nextProgram.episode.annictId}
                     >
                       <span className="shrink-0 mr-2">{nextProgram.episode.numberText}</span>
-                      <span className="flex-1 text-left">
+                      <span className="flex-1 min-w-0 text-left wrap-anywhere">
                         {nextProgram.episode.title || Const.EPISODE_TITLE_UNDEFINED}
                       </span>
                     </RecordLink>
@@ -78,7 +78,7 @@ function Detail({ entry, now }: { entry: EntriesByDay; now: number }) {
                         <span className="shrink-0">あと{remainingLabel(startedAt, now)}</span>
                       )}
                       <span className="shrink-0">{nextProgram.episode.numberText}</span>
-                      <span className="flex-1 text-left">
+                      <span className="flex-1 min-w-0 text-left wrap-anywhere">
                         {nextProgram.episode.title || Const.EPISODE_TITLE_UNDEFINED}
                       </span>
                     </div>
