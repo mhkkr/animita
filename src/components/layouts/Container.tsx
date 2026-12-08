@@ -1,6 +1,7 @@
 import Header from "./Header";
 import Aside from "./Aside";
 import Footer from "./Footer";
+import OverflowDebugger from "~/components/debug/OverflowDebugger";
 
 export default function LayoutContainer({
   children,
@@ -25,6 +26,7 @@ export default function LayoutContainer({
           </div>
         </div>
       </div>
+      <OverflowDebugger />
     </div>
   );
 }
