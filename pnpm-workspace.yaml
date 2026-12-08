@@ -2,7 +2,7 @@ allowBuilds:
   '@parcel/watcher': true
   unrs-resolver: true
 overrides:
-  minimatch: 11.0.8
+  minimatch: 11.0.10
   "brace-expansion@^5": 5.0.13
   "shell-quote@^1": 1.12.0
   "svgo@^3": 3.3.5
@@ -31,3 +31,6 @@ overrides:
   lodash: 4.18.1
   browserslist: 4.29.5
   "@graphql-tools/utils@^10": 12.1.0
+  "cross-spawn@^7": 7.1.2
+  "ws@^8": 8.23.1
+  "terser@^5": 5.51.4
