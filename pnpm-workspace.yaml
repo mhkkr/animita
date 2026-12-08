@@ -14,7 +14,6 @@ overrides:
   "preact@^10": 10.29.8
   "zod@^4": 4.6.7
   "@fastify/busboy": 3.2.6
-  "rollup@^2": 2.80.0
   source-map-js: 1.2.2
   "ajv@^6": 6.15.0
   "ajv@^8": 8.20.0
@@ -27,8 +26,6 @@ overrides:
   "@babel/plugin-transform-modules-systemjs@^7": 7.29.8
   "immutable@^5": 5.2.1
   "nanoid@^3": 3.3.20
-  serialize-javascript: 7.1.4
-  lodash: 4.18.1
   browserslist: 4.29.5
   "@graphql-tools/utils@^10": 12.1.0
   "cross-spawn@^7": 7.1.2
