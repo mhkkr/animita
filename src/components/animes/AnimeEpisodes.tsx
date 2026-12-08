@@ -101,7 +101,7 @@ export default function Episodes({ work, libraryEntries }: { work: Work, library
                 <td className="pl-3 py-1.5 pt-[.5rem] align-top">
                   <div>{episode?.title || Const.EPISODE_TITLE_UNDEFINED}</div>
                   {!status.available && status.startedAt instanceof Date && (
-                    <div className="flex gap-2 mt-1 text-sm">
+                    <div className="flex flex-wrap gap-x-2 mt-1 text-sm">
                       <DisplayDate date={status.startedAt} />
                       <span className="shrink-0">あと{remainingLabel(status.startedAt, now)}</span>
                     </div>
