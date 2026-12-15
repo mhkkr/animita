@@ -98,7 +98,10 @@ export default function Episodes({ work, libraryEntries }: { work: Work, library
                   </div>
                 </td>
 
-                <td className="pl-3 py-1.5 pt-[.5rem] align-top">
+                <td
+                  className={`pl-3 py-1.5 pt-[.5rem] align-top ${!status.available ? 'pr-4' : ''}`}
+                  colSpan={status.available ? 1 : 2 /* 未配信の場合は記録ボタンがないので記録セルと連結する */}
+                >
                   <div>{episode?.title || Const.EPISODE_TITLE_UNDEFINED}</div>
                   {!status.available && status.startedAt instanceof Date && (
                     <div className="flex flex-wrap gap-x-2 mt-1 text-sm">
@@ -108,8 +111,8 @@ export default function Episodes({ work, libraryEntries }: { work: Work, library
                   )}
                 </td>
 
-                <td className="w-px whitespace-nowrap pl-3 pr-4 align-top text-xs py-1.5">
-                  {status.available &&
+                {status.available && (
+                  <td className="w-px whitespace-nowrap pl-3 pr-4 align-top text-xs py-1.5">
                     <RecordLink
                       className={`inline-flex w-full px-2 py-1.5 border rounded-full ${
                         ratingBg
@@ -124,8 +127,8 @@ export default function Episodes({ work, libraryEntries }: { work: Work, library
                       <span className="ml-0.5 mr-1">{episode?.viewerRecordsCount}</span>
                       <span className="flex-1 text-right">記録する</span>
                     </RecordLink>
-                  }
-                </td>
+                  </td>
+                )}
               </tr>
             );
           })}
