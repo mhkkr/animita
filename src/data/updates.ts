@@ -6,6 +6,14 @@ export type AppUpdate = {
 
 export const updates: AppUpdate[] = [
   {
+    version: '2.5.0',
+    date: '2026/12/18 (金)',
+    comments: [
+      '「見つける」で、前期・今期・来期以外の期にも前後に移動したり、一覧から選んだりできるようにしました。',
+      '「見つける」の媒体と視聴ステータスの絞り込みを記憶するようにしました。',
+    ]
+  },
+  {
     version: '2.4.2',
     date: '2026/12/17 (木)',
     comments: [

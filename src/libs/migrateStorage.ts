@@ -9,10 +9,18 @@ const UNPREFIXED_STORAGE_KEYS = ["mal", "mutedUsers", "settings", "episodeRating
 
 const DISPLAY_IDS = Object.keys(displays) as DisplayId[];
 const STATUS_IDS = ANIME_PAGE_STATUS_OPTIONS.map((state) => state.id);
+const WORKS_FILTER_IDS = {
+  media: Const.MEDIA_FILTERS.map((filter) => filter.id) as string[],
+  statuses: ["NO_STATE", ...Const.STATUS_STATE_LIST.map((state) => state.id)] as string[],
+};
 
 type StoredSettings = {
   displays?: Partial<Record<DisplayId, string>>;
   anime?: {
+    statuses?: string[];
+  };
+  works?: {
+    media?: string[];
     statuses?: string[];
   };
   episodeRatingColor?: boolean;
@@ -57,7 +65,7 @@ export function migrateLocalStorage() {
     return;
   }
 
-  if (!next.displays && !next.anime && next.episodeRatingColor === undefined) {
+  if (!next.displays && !next.anime && !next.works && next.episodeRatingColor === undefined) {
     removeLocalStorageItem(Const.STORAGE_SETTINGS);
     return;
   }
@@ -99,6 +107,20 @@ function keepCurrentSettings(input: unknown): StoredSettings {
       if (kept.length > 0) {
         next.anime = { statuses: kept };
       }
+    }
+  }
+
+  const rawWorks = source.works;
+  if (rawWorks && typeof rawWorks === "object") {
+    const works: NonNullable<StoredSettings["works"]> = {};
+    for (const id of ["media", "statuses"] as const) {
+      const values = (rawWorks as Record<string, unknown>)[id];
+      if (Array.isArray(values)) {
+        works[id] = WORKS_FILTER_IDS[id].filter((value) => values.includes(value));
+      }
+    }
+    if (Object.keys(works).length > 0) {
+      next.works = works;
     }
   }
 

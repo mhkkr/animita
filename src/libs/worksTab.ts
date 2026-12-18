@@ -1,21 +1,24 @@
-export const WORKS_SEASON_TABS = ["previous", "current", "next"] as const;
+import { currentSeason, seasonFromKey, shiftSeason, type Season } from "~/libs/season";
 
-export type WorksSeasonTab = (typeof WORKS_SEASON_TABS)[number];
+/** 以前の URL（/works/previous, /works/next）を今の期からの差に置き換える */
+const LEGACY_OFFSETS: Record<string, number> = { previous: -1, next: 1 };
 
-export function worksSeasonTabFromSegments(segments: string[] | undefined): WorksSeasonTab | null {
-  if (!segments || segments.length === 0) return "current";
-  if (segments.length === 1 && (segments[0] === "previous" || segments[0] === "next")) return segments[0];
-  return null;
+/** URL の区切りから表示する期を得る。不正なら null */
+export function worksSeasonFromSegments(segments: string[] | undefined, date = new Date()): Season | null {
+  if (!segments || segments.length === 0) return currentSeason(date);
+  if (segments.length !== 1) return null;
+  const segment = decodeURIComponent(segments[0]);
+  if (segment in LEGACY_OFFSETS) return shiftSeason(currentSeason(date), LEGACY_OFFSETS[segment]);
+  return seasonFromKey(segment);
 }
 
-export function worksSeasonTabFromPathname(pathname: string): WorksSeasonTab | null {
-  if (pathname === "/works") return "current";
-  if (pathname === "/works/previous") return "previous";
-  if (pathname === "/works/next") return "next";
-  return null;
+export function worksSeasonFromPathname(pathname: string, date = new Date()): Season | null {
+  if (pathname === "/works") return currentSeason(date);
+  if (!pathname.startsWith("/works/")) return null;
+  return worksSeasonFromSegments(pathname.slice("/works/".length).split("/"), date);
 }
 
-export function worksSeasonTabHref(tab: WorksSeasonTab) {
-  if (tab === "current") return "/works";
-  return `/works/${tab}`;
+export function worksSeasonHref(season: Season, date = new Date()) {
+  if (season.key === currentSeason(date).key) return "/works";
+  return `/works/${season.key}`;
 }

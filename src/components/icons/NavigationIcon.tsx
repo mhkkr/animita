@@ -4,6 +4,8 @@ import {
   MdArrowBack,
   MdArrowDropDown,
   MdArrowDropUp,
+  MdChevronLeft,
+  MdChevronRight,
   MdMoreHoriz,
   MdList,
   MdPlayArrow,
@@ -32,6 +34,8 @@ export default function NavigationIcon(props: Props) {
     case "arrow_back": return <MdArrowBack {...props} />;
     case "arrow_drop_down": return <MdArrowDropDown {...props} />;
     case "arrow_drop_up": return <MdArrowDropUp {...props} />;
+    case "chevron_left": return <MdChevronLeft {...props} />;
+    case "chevron_right": return <MdChevronRight {...props} />;
     case "more_horiz": return <MdMoreHoriz {...props} />;
     case "list": return <MdList {...props} />;
     case "play": return <MdPlayArrow {...props} />;

@@ -124,3 +124,19 @@ export function setAnimeListStatuses(statuses: string[]) {
 
   setSetting("anime", "statuses", next.length > 0 ? next : [...DEFAULT_ANIME_LIST_STATUSES]);
 }
+
+/** 見つけるページのフィルタ。未保存なら null、保存済みなら許可された値だけを返す（空配列も保持） */
+export function getWorksFilter(id: "media" | "statuses", allowed: readonly string[]): string[] | null {
+  if (!canUseLocalStorage()) {
+    return null;
+  }
+  const values = readSettings().works?.[id];
+  if (!Array.isArray(values)) {
+    return null;
+  }
+  return allowed.filter((value) => values.includes(value));
+}
+
+export function setWorksFilter(id: "media" | "statuses", values: string[]) {
+  setSetting("works", id, values);
+}

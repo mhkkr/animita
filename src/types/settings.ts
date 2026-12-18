@@ -8,10 +8,15 @@ export interface Setting {
   anime?: {
     statuses?: string[];
   };
+  works?: {
+    media?: string[];
+    statuses?: string[];
+  };
   episodeRatingColor?: boolean;
 }
 
-export type Category = "displays" | "anime";
+export type Category = "displays" | "anime" | "works";
 export type DisplayId = "episode-comments" | "episode-evaluation" | "work-comments" | "work-evaluation";
 type AnimeId = "statuses";
-export type Id = DisplayId | AnimeId;
+type WorksId = "media" | "statuses";
+export type Id = DisplayId | AnimeId | WorksId;

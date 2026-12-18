@@ -50,3 +50,25 @@ export function adjacentSeasons(date = new Date()) {
     next: seasonFromIndex(current.year, index + 1),
   };
 }
+
+/** 指定した期から n 期ずらした期 */
+export function shiftSeason(season: Season, n: number): Season {
+  return seasonFromIndex(season.year, SEASON_ORDER.indexOf(season.id) + n);
+}
+
+/** "2026-autumn" 形式のキーから期を得る。不正なら null */
+export function seasonFromKey(key: string): Season | null {
+  const match = /^(\d{4})-(winter|spring|summer|autumn)$/.exec(key);
+  if (!match) return null;
+  const id = match[2].toUpperCase() as SeasonId;
+  return seasonFromIndex(Number(match[1]), SEASON_ORDER.indexOf(id));
+}
+
+/** from から to までの期を新しい順に並べる */
+export function seasonsBetween(from: Season, to: Season): Season[] {
+  const list: Season[] = [];
+  for (let season = to; season.year > from.year || (season.year === from.year && SEASON_ORDER.indexOf(season.id) >= SEASON_ORDER.indexOf(from.id)); season = shiftSeason(season, -1)) {
+    list.push(season);
+  }
+  return list;
+}
