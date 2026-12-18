@@ -6,6 +6,13 @@ export type AppUpdate = {
 
 export const updates: AppUpdate[] = [
   {
+    version: '2.4.1',
+    date: '2026/12/15 (火)',
+    comments: [
+      'エピソード一覧で、未配信エピソードの配信日時を記録ボタンの欄まで広げて表示するようにしました。',
+    ]
+  },
+  {
     version: '2.4.0',
     date: '2026/10/28 (水)',
     comments: [
