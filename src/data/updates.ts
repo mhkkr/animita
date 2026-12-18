@@ -7,7 +7,7 @@ export type AppUpdate = {
 export const updates: AppUpdate[] = [
   {
     version: '2.4.2',
-    date: '2026/12/18 (金)',
+    date: '2026/12/17 (木)',
     comments: [
       'アニメ詳細の視聴状態メニューが、画面下部のナビゲーションに隠れないようにしました。',
     ]
