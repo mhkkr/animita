@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-import type { LibraryEntriesQuery, LibraryEntry } from "~/features/apollo/generated-types";
+import type { Episode, LibraryEntriesQuery, LibraryEntry, Work } from "~/features/apollo/generated-types";
 import { useLibraryEntries } from "~/features/apollo/hooks/useLibraryEntries";
 
 import Icons from "~/components/icons/Icons";
@@ -11,6 +11,7 @@ import Icons from "~/components/icons/Icons";
 import DisplayDate from "~/components/dates/DisplayDate";
 import { RingSpinner } from "~/components/spinners/Spinner";
 import { RecordLink } from "~/components/animes/AnimeEpisode";
+import EpisodeTitle from "~/components/animes/EpisodeTitle";
 import Thumbnail from "~/components/animes/AnimeThumbnail";
 
 import {
@@ -23,7 +24,20 @@ import {
 } from "~/libs/settings";
 
 import Const from "~/constants";
+import { finalEpisodeAnnictId } from "~/libs/episodes";
+import { useMalEpisodes } from "~/libs/useMalEpisodes";
+import { useWhenVisible } from "~/libs/useWhenVisible";
 import { remainingLabel } from "~/libs/remainingTime";
+
+function NextEpisodeTitle({ work, episode }: { work: Work; episode: Episode }) {
+  // 全作品の話数を一度に取りに行くと画像の取得まで待たされるので、画面に入った作品だけ取得する
+  const { ref, visible } = useWhenVisible(true);
+  const totalEpisodes = useMalEpisodes(visible ? work.malAnimeId : null);
+  const firstEpisodes = (work.episodes?.nodes ?? []).filter((node): node is Episode => node != null);
+  const isFinal = finalEpisodeAnnictId([...firstEpisodes, episode], totalEpisodes) === episode.annictId;
+
+  return <span ref={ref}><EpisodeTitle title={episode.title} isFinal={isFinal} /></span>;
+}
 
 function Detail({ entry, now }: { entry: EntriesByDay; now: number }) {
   if (entry.list.length === 0) {
@@ -69,7 +83,7 @@ function Detail({ entry, now }: { entry: EntriesByDay; now: number }) {
                     >
                       <span className="shrink-0 mr-2">{nextProgram.episode.numberText}</span>
                       <span className="flex-1 min-w-0 text-left wrap-anywhere">
-                        {nextProgram.episode.title || Const.EPISODE_TITLE_UNDEFINED}
+                        <NextEpisodeTitle work={item.work} episode={nextProgram.episode} />
                       </span>
                     </RecordLink>
                   ) : (
@@ -79,7 +93,7 @@ function Detail({ entry, now }: { entry: EntriesByDay; now: number }) {
                       )}
                       <span className="shrink-0">{nextProgram.episode.numberText}</span>
                       <span className="flex-1 min-w-0 text-left wrap-anywhere">
-                        {nextProgram.episode.title || Const.EPISODE_TITLE_UNDEFINED}
+                        <NextEpisodeTitle work={item.work} episode={nextProgram.episode} />
                       </span>
                     </div>
                   )}

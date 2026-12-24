@@ -7,21 +7,14 @@ import Icons from '~/components/icons/Icons';
 
 import DisplayDate from '~/components/dates/DisplayDate';
 import { RecordLink } from '~/components/animes/AnimeEpisode';
+import EpisodeTitle from '~/components/animes/EpisodeTitle';
 
 import Const from '~/constants';
+import { finalEpisodeAnnictId, firstEpisodeNumber, isSpecialEpisode } from '~/libs/episodes';
 import { useEpisodeRatings } from '~/libs/episodeRatings';
 import { useEpisodeRatingColor } from '~/libs/useEpisodeRatingColor';
+import { useMalEpisodes } from '~/libs/useMalEpisodes';
 import { remainingLabel } from '~/libs/remainingTime';
-
-/** 閑話・総集編など、今期話数の対象外 */
-const SPECIAL_EPISODE_PATTERN = /閑話|総集編|ダイジェスト|特別編|振り返り|ハイライト/;
-
-function isSpecialEpisode(episode: Episode | null | undefined) {
-  if (!episode) return true;
-  if (episode.number == null) return true;
-  const text = `${episode.numberText ?? ""} ${episode.title ?? ""}`;
-  return SPECIAL_EPISODE_PATTERN.test(text);
-}
 
 // エピソードが視聴可能かの判定と配信開始時刻を返却する
 function episodeStatus(libraryEntries: LibraryEntriesData, work: Work, episodeIndex: number, now: number) {
@@ -47,6 +40,7 @@ export default function Episodes({ work, libraryEntries }: { work: Work, library
   const episodes = (work.episodes?.nodes ? Array.from(work.episodes?.nodes) : []) as Episode[];
   const [episodeRatings] = useEpisodeRatings();
   const showRatingColor = useEpisodeRatingColor();
+  const totalEpisodes = useMalEpisodes(work.malAnimeId);
   const now = Date.now();
 
   if (episodes.length === 0) {
@@ -55,11 +49,9 @@ export default function Episodes({ work, libraryEntries }: { work: Work, library
 
   episodes.sort((a, b) => (a?.sortNumber as number) - (b?.sortNumber as number));
 
-  const storyEpisodes = episodes.filter((episode) => !isSpecialEpisode(episode));
-  const minNumber = storyEpisodes.length > 0
-    ? Math.min(...storyEpisodes.map((episode) => episode.number as number))
-    : null;
+  const minNumber = firstEpisodeNumber(episodes);
   const showSeasonOrdinal = minNumber != null && minNumber > 1;
+  const finalAnnictId = finalEpisodeAnnictId(episodes, totalEpisodes);
 
   return (
     <table className="w-full">
@@ -108,7 +100,7 @@ export default function Episodes({ work, libraryEntries }: { work: Work, library
                 className={`pl-3 py-1.5 pt-[.5rem] align-top ${!status.available ? 'pr-4' : ''}`}
                 colSpan={status.available ? 1 : 2 /* 未配信の場合は記録ボタンがないので記録セルと連結する */}
               >
-                <div>{episode?.title || Const.EPISODE_TITLE_UNDEFINED}</div>
+                <div><EpisodeTitle title={episode?.title} isFinal={finalAnnictId != null && episode?.annictId === finalAnnictId} /></div>
                 {!status.available && status.startedAt instanceof Date && (
                   <div className="flex flex-wrap gap-x-2 mt-1 text-sm">
                     <DisplayDate date={status.startedAt} />

@@ -24,6 +24,7 @@ type StoredSettings = {
     statuses?: string[];
   };
   episodeRatingColor?: boolean;
+  finalEpisodeLabel?: boolean;
 };
 
 function moveToPrefixedKeys() {
@@ -65,7 +66,7 @@ export function migrateLocalStorage() {
     return;
   }
 
-  if (!next.displays && !next.anime && !next.works && next.episodeRatingColor === undefined) {
+  if (Object.keys(next).length === 0) {
     removeLocalStorageItem(Const.STORAGE_SETTINGS);
     return;
   }
@@ -97,6 +98,10 @@ function keepCurrentSettings(input: unknown): StoredSettings {
 
   if (typeof source.episodeRatingColor === "boolean") {
     next.episodeRatingColor = source.episodeRatingColor;
+  }
+
+  if (typeof source.finalEpisodeLabel === "boolean") {
+    next.finalEpisodeLabel = source.finalEpisodeLabel;
   }
 
   const rawAnime = source.anime;

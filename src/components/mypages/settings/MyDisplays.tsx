@@ -1,4 +1,5 @@
 import MyEpisodeRatingColor from '~/components/mypages/settings/MyEpisodeRatingColor';
+import MyFinalEpisodeLabel from '~/components/mypages/settings/MyFinalEpisodeLabel';
 import MySelect from '~/components/mypages/settings/MySelect';
 
 export default function MyDisplays() {
@@ -26,6 +27,11 @@ export default function MyDisplays() {
         <section>
           <h2 className="mb-2 font-bold">エピソード評価色</h2>
           <MyEpisodeRatingColor />
+        </section>
+        <section>
+          <h2 className="mb-2 font-bold">最終回の表示</h2>
+          <p className="mb-2 text-sm">最終回のタイトルの前に【最終回】と表示します。</p>
+          <MyFinalEpisodeLabel />
         </section>
       </div>
     </section>

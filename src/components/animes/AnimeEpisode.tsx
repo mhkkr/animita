@@ -20,12 +20,15 @@ import { RingSpinner } from '~/components/spinners/Spinner';
 import { Link as InfoLink, Staff, Cast } from '~/components/animes/AnimeInfo';
 import Form from '~/components/animes/AnimeRecordForm';
 import Evaluation from '~/components/animes/AnimeEvaluation';
+import EpisodeTitle from '~/components/animes/EpisodeTitle';
 import Records from '~/components/animes/AnimeRecords';
 
 import Const from '~/constants';
 import { useEpisodeRatings, writeEpisodeRating } from '~/libs/episodeRatings';
+import { finalEpisodeAnnictId } from '~/libs/episodes';
 import { recordsWithUser } from '~/libs/records';
 import { useEpisodeRatingColor } from '~/libs/useEpisodeRatingColor';
+import { useMalEpisodes } from '~/libs/useMalEpisodes';
 
 function episodeRecordPath(workAnnictId: number, episodeAnnictId: number) {
   return `/anime/${workAnnictId}/episode/${episodeAnnictId}`;
@@ -184,6 +187,8 @@ function Contents({
   // 前後のエピソードを取得
   const allEpisodes = (work.episodes?.nodes ? Array.from(work.episodes.nodes) : []) as Episode[];
   const sortedEpisodes = [...allEpisodes].sort((a, b) => (a?.sortNumber as number || 0) - (b?.sortNumber as number || 0));
+  const totalEpisodes = useMalEpisodes(work.malAnimeId);
+  const isFinal = finalEpisodeAnnictId(sortedEpisodes, totalEpisodes) === episode.annictId;
   const currentIndex = sortedEpisodes.findIndex(ep => ep?.annictId === episode.annictId);
   const prevEpisode = currentIndex > 0 ? sortedEpisodes[currentIndex - 1] : null;
   const nextEpisode = currentIndex < sortedEpisodes.length - 1 ? sortedEpisodes[currentIndex + 1] : null;
@@ -216,7 +221,7 @@ function Contents({
       <div className="p-4">
         <div className="mb-3 flex gap-2 items-center">
           <span className={`shrink-0 ${ratingColor ? `${ratingColor} font-bold` : ""}`}>{episode.numberText}</span>
-          <span className={`flex-1 ${ratingColor ? `${ratingColor} font-bold` : ""}`}>{episode.title || Const.EPISODE_TITLE_UNDEFINED}</span>
+          <span className={`flex-1 ${ratingColor ? `${ratingColor} font-bold` : ""}`}><EpisodeTitle title={episode.title} isFinal={isFinal} /></span>
           <EpisodeStepLink
             className={stepClass(prevEpisode, prevStatus?.available)}
             episodeAnnictId={prevStatus?.available ? prevEpisode?.annictId : undefined}

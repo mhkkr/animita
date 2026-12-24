@@ -13,6 +13,7 @@ export interface Setting {
     statuses?: string[];
   };
   episodeRatingColor?: boolean;
+  finalEpisodeLabel?: boolean;
 }
 
 export type Category = "displays" | "anime" | "works";

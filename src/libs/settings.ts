@@ -97,6 +97,23 @@ export function setEpisodeRatingColor(enabled: boolean) {
   writeSettings(settings);
 }
 
+export function getFinalEpisodeLabel() {
+  if (!canUseLocalStorage()) {
+    return true;
+  }
+  const enabled = readSettings().finalEpisodeLabel;
+  return enabled !== false;
+}
+
+export function setFinalEpisodeLabel(enabled: boolean) {
+  if (!canUseLocalStorage()) {
+    return;
+  }
+  const settings = readSettings();
+  settings.finalEpisodeLabel = enabled;
+  writeSettings(settings);
+}
+
 export function getAnimeListStatuses(): string[] {
   if (!canUseLocalStorage()) {
     return [...DEFAULT_ANIME_LIST_STATUSES];

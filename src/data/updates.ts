@@ -6,6 +6,14 @@ export type AppUpdate = {
 
 export const updates: AppUpdate[] = [
   {
+    version: '2.6.0',
+    date: '2026/12/24 (木)',
+    comments: [
+      '視聴中・エピソード一覧・記録画面で、最終回のタイトルの前に【最終回】と表示するようにしました。',
+      'マイページの設定で、【最終回】の表示・非表示を切り替えられるようにしました。',
+    ]
+  },
+  {
     version: '2.5.0',
     date: '2026/12/18 (金)',
     comments: [

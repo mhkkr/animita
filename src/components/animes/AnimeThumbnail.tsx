@@ -1,35 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Work } from "~/features/apollo/generated-types";
 
 import { RingSpinner } from "~/components/spinners/Spinner";
 
 import { targetMal, getMal, setMal, fetchJikanAnime } from "~/libs/mal";
+import { useWhenVisible } from "~/libs/useWhenVisible";
 
 const noImage = "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 630%22><text x=%2250%%22 y=%2250%%22 style=%22dominant-baseline:central;text-anchor:middle;font-size:13em;%22>No Image</text></svg>";
-
-function useWhenVisible(enabled: boolean) {
-  const ref = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (!enabled || visible) return;
-    const element = ref.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      setVisible(true);
-      observer.disconnect();
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [enabled, visible]);
-
-  return { ref, visible };
-}
 
 function useMalImage(malAnimeId: string | null | undefined, enabled: boolean) {
   const [url, setUrl] = useState<string | null>(malAnimeId ? null : noImage);

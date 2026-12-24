@@ -28,6 +28,15 @@ export const libraryEntriesGql: TypedDocumentNode<
             image {
               facebookOgImageUrl
             }
+            # 最終回の判定に使う今期の最初の話数を得るため、先頭の数話だけ取得する
+            episodes(first: 5, orderBy: { field: SORT_NUMBER, direction: ASC }) {
+              nodes {
+                annictId
+                number
+                numberText
+                title
+              }
+            }
           }
           nextProgram {
             channel {
