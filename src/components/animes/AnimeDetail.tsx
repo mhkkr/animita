@@ -30,15 +30,13 @@ import { Link, Channel, Staff, Cast, StreamServices } from "~/components/animes/
 
 import Const from "~/constants";
 
-type LibraryEntryNode = NonNullable<NonNullable<NonNullable<LibraryEntryDetailQuery["viewer"]>["libraryEntries"]>["nodes"]>[number];
-
-function SetStatusState({ entry, work }: { entry: LibraryEntryNode | undefined, work: Work }) {
+function SetStatusState({ work }: { work: Work }) {
   const setStatusStateId = useSetAtom(statusStateIdAtom);
 
   useEffect(() => {
-    const state = entry?.status?.state ?? work.viewerStatusState;
-    setStatusStateId(state || "NO_STATE");
-  }, [entry, work.viewerStatusState, setStatusStateId]);
+    // 視聴一覧側は開いた時点の値のまま変わらないので、変更が反映される work を見る
+    setStatusStateId(work.viewerStatusState || "NO_STATE");
+  }, [work.viewerStatusState, setStatusStateId]);
 
   return <></>;
 }
@@ -151,9 +149,6 @@ export default function AnimeDetail({
   });
 
   const libraryEntries: LibraryEntriesData = initialLibraryEntries ?? clientLibraryEntries ?? null;
-  const entry = libraryEntries?.viewer?.libraryEntries?.nodes?.find(
-    (node) => node?.work.annictId === work?.annictId,
-  );
 
   // 取得中でも initialWork があれば一覧を出したままにする。バックグラウンド更新で画面を消さない。
   const loading = (!work && worksLoading) || (!skipClientLibrary && libraryEntriesLoading && !libraryEntries);
@@ -174,7 +169,7 @@ export default function AnimeDetail({
         <>
           {work ? (
             <>
-              <SetStatusState entry={entry} work={work} />
+              <SetStatusState work={work} />
               <Thumbnail work={work} view="detail" />
               <Link work={work} />
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 px-4 mt-4">
@@ -182,7 +177,7 @@ export default function AnimeDetail({
                   <h1 className="font-bold text-lg">{work.title}</h1>
                 </div>
                 <div className="shrink-0 order-first sm:order-0">
-                  <Status work={work} libraryEntries={libraryEntries ?? undefined} />
+                  <Status work={work} />
                 </div>
               </div>
               <div className="px-4 mt-4">

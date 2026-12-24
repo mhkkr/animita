@@ -3,6 +3,9 @@ class Const {
   TITLE = 'アニみた';
   DESCRIPTION = 'アニみたは Annict の Web クライアントです。主に「配信サイト勢向け」に今すぐ見れるアニメと週間予定を分かりやすく提供し、感想を書く一助になれば！と思い開発しました。PWA に対応しており、スマホアプリのように使うことができます。';
 
+  /** 作品の記録フォームの id。記録画面からの移動先に使う */
+  WORK_RECORD_FORM_ID = 'work-record-form';
+
   EPISODE_TITLE_UNDEFINED = '（未登録）';
 
   MY_PAGES = [

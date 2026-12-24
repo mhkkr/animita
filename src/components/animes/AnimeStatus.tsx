@@ -1,15 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Listbox, ListboxOptions, ListboxOption, ListboxButton } from '@headlessui/react';
 
-import { useMutation } from '@apollo/client/react';
-import { updateStatusGql } from '~/features/apollo/gql/mutation/updateStatusGql';
+import { useUpdateStatus } from '~/features/apollo/hooks/useUpdateStatus';
 import type { StatusState, Work } from '~/features/apollo/generated-types';
-import type { LibraryEntriesData } from '~/types/libraryEntries';
 
-import { useAtom } from 'jotai';
+import { useAtomValue } from 'jotai';
 import { statusStateIdAtom } from '~/atoms/statusStateIdAtom';
 
 import Icons from '~/components/icons/Icons';
@@ -34,16 +30,12 @@ function resolveStatus(statusId?: string | null): State {
   return Const.STATUS_STATE_LIST.find((state) => state.id === statusId) ?? NO_STATUS;
 }
 
-export default function Status({ work, libraryEntries }: { work: Work, libraryEntries?: LibraryEntriesData }) {
-  const [statusStateId, setStatusStateId] = useAtom(statusStateIdAtom);
+export default function Status({ work }: { work: Work }) {
+  const statusStateId = useAtomValue(statusStateIdAtom);
+  // 未選択もボタンに出す。
+  const displayState = resolveStatus(work.viewerStatusState);
 
-  const entry = libraryEntries?.viewer?.libraryEntries?.nodes?.find(node => node?.work.annictId === work.annictId);
-  const statusId = entry?.status?.state ?? work.viewerStatusState;
-  const [changeStatusState, setChangeStatusState] = useState<State | undefined>();
-  // 変更前はサーバーのステータスを使う。未選択もボタンに出す。
-  const displayState = changeStatusState ?? resolveStatus(statusId);
-
-  const [updateStatus, { loading: ul, error: ue }] = useMutation(updateStatusGql);
+  const { updateStatus, loading: ul, error: ue } = useUpdateStatus(work.id);
 
   const buttonClass = displayState.bgColor
     ? `${displayState.bgColor} text-white`
@@ -53,7 +45,7 @@ export default function Status({ work, libraryEntries }: { work: Work, libraryEn
   if (ue) return <p className="text-red-500">{ue.message}</p>;
 
   return (
-    <Listbox value={displayState} onChange={setChangeStatusState}>
+    <Listbox value={displayState}>
       <ListboxButton className={`flex items-center justify-center w-full pr-4 pl-3 py-2 rounded-lg ${buttonClass}`}>
         <Icons id={`${displayState.id}_CURRENT`} type="status_state" className="text-[1.5em] mr-2" />
         <span>{displayState.label}</span>
@@ -66,12 +58,9 @@ export default function Status({ work, libraryEntries }: { work: Work, libraryEn
         {STATUS_CHOICES.map((state) => (
           <ListboxOption
             key={state.id}
-            onClick={async () => {
-              const result = await updateStatus({ variables: { state: state.id as StatusState, workId: work.id }});
-              if (result) {
-                setStatusStateId(state.id);
-                setChangeStatusState(state);
-              }
+            onClick={() => {
+              // 失敗時は error に入り、ボタンの代わりに表示する
+              updateStatus(state.id as StatusState).catch(() => {});
             }}
             value={state}
             disabled={ul}

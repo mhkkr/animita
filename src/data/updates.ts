@@ -6,6 +6,13 @@ export type AppUpdate = {
 
 export const updates: AppUpdate[] = [
   {
+    version: '2.7.0',
+    date: '2026/12/24 (木)',
+    comments: [
+      '最終回を記録したとき、視聴ステータスを「見た」にするか案内するようにしました。「見た」にしたあとは、作品の記録も書けるように案内します。',
+    ]
+  },
+  {
     version: '2.6.0',
     date: '2026/12/24 (木)',
     comments: [

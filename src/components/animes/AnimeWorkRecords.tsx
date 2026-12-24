@@ -278,7 +278,7 @@ export default function WorkRecords({
 
   return (
     <div className="pt-4">
-      <form ref={formRef} onSubmit={handleSubmit} className="mb-4 px-4">
+      <form id={Const.WORK_RECORD_FORM_ID} ref={formRef} onSubmit={handleSubmit} className="mb-4 px-4 scroll-mt-16">
         <textarea
           onChange={(event) => setBody(event.target.value)}
           className="block w-full h-40 p-4 rounded-md border dark:text-black dark:bg-stone-50"

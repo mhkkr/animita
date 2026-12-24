@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useAtom, useSetAtom } from 'jotai';
 import { recordEditIdAtom } from '~/atoms/recordEditIdAtom';
 import { recordShowInfoCastAtom } from '~/atoms/recordShowInfoCastAtom';
@@ -19,6 +19,7 @@ import { RingSpinner } from '~/components/spinners/Spinner';
 
 import { Link as InfoLink, Staff, Cast } from '~/components/animes/AnimeInfo';
 import Form from '~/components/animes/AnimeRecordForm';
+import WatchedPrompt from '~/components/animes/AnimeWatchedPrompt';
 import Evaluation from '~/components/animes/AnimeEvaluation';
 import EpisodeTitle from '~/components/animes/EpisodeTitle';
 import Records from '~/components/animes/AnimeRecords';
@@ -187,6 +188,7 @@ function Contents({
   // 前後のエピソードを取得
   const allEpisodes = (work.episodes?.nodes ? Array.from(work.episodes.nodes) : []) as Episode[];
   const sortedEpisodes = [...allEpisodes].sort((a, b) => (a?.sortNumber as number || 0) - (b?.sortNumber as number || 0));
+  const [created, setCreated] = useState(false);
   const totalEpisodes = useMalEpisodes(work.malAnimeId);
   const isFinal = finalEpisodeAnnictId(sortedEpisodes, totalEpisodes) === episode.annictId;
   const currentIndex = sortedEpisodes.findIndex(ep => ep?.annictId === episode.annictId);
@@ -238,7 +240,8 @@ function Contents({
             <Icons id="close" type="navigation" className="text-2xl" />
           </button>
         </div>
-        <Form episode={episode} viewerAnnictId={viewerAnnictId} />
+        <Form episode={episode} viewerAnnictId={viewerAnnictId} onCreated={() => setCreated(true)} />
+        {created && isFinal && <WatchedPrompt workId={work.id} workAnnictId={work.annictId} onClose={() => setCreated(false)} />}
       </div>
       <InfoCast work={work} />
       {listsLoading && (

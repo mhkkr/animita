@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { useMutation } from '@apollo/client/react';
+import { useApolloClient, useMutation } from '@apollo/client/react';
 import type { Episode, RatingState } from '~/features/apollo/generated-types';
 import { createRecordGql } from '~/features/apollo/gql/mutation/createRecordGql';
 import { updateRecordGql } from '~/features/apollo/gql/mutation/updateRecordGql';
@@ -19,9 +19,12 @@ import { resolveEpisodeRating, useEpisodeRatings, writeEpisodeRating } from '~/l
 export default function Form({
   episode,
   viewerAnnictId,
+  onCreated,
 }: {
   episode: Episode;
   viewerAnnictId?: number | null;
+  /** 新規投稿後、画面の情報を取り直し終えたら呼ぶ */
+  onCreated?: () => void;
 }) {
   const [recordEditId, setRecordEditId] = useAtom(recordEditIdAtom);
   const [, setEpisodeRatings] = useEpisodeRatings();
@@ -54,16 +57,21 @@ export default function Form({
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [comment]);
 
+  const client = useApolloClient();
+
   const rememberRating = () => {
     setEpisodeRatings((current) => writeEpisodeRating(current, episode.annictId, pendingRating.current));
   };
 
   const [createRecord, { loading: creating, error: createError }] = useMutation(createRecordGql, {
-    refetchQueries: ["searchWorks", "searchEpisodes"],
     onCompleted() {
       rememberRating();
       setComment('');
       setRatingState('');
+      // 取り直しの途中で視聴ステータスを変えると古い値で上書きされるため、終わってから知らせる
+      client.refetchQueries({ include: ["searchWorks", "searchEpisodes"] })
+        .catch(() => {})
+        .finally(() => onCreated?.());
     },
   });
 
