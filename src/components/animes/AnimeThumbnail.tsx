@@ -134,8 +134,9 @@ export function MalThumb({
               />
             </>
           )}
+          {/* 透明でも上に重なっていると右クリックなどの対象になるので、表示中の画像を必ず前面にする */}
           <img
-            className={`absolute inset-0 z-10 h-full w-full object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none ${shown === "mal" ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none ${shown === "mal" ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"}`}
             src={malPoster}
             alt={shown === "mal" ? `${title}の画像` : ""}
             aria-hidden={shown === "mal" ? undefined : true}
@@ -143,7 +144,7 @@ export function MalThumb({
             onError={fail}
           />
           <img
-            className={`absolute inset-0 z-10 h-full w-full object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none ${shown === "ogp" ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none ${shown === "ogp" ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"}`}
             src={ogp}
             alt={shown === "ogp" ? `${title}の画像` : ""}
             aria-hidden={shown === "ogp" ? undefined : true}
