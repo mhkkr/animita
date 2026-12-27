@@ -1,4 +1,4 @@
-import type { Setting, Category, DisplayId, Id } from "~/types/settings";
+import type { Setting, Category, ChannelSetting, DisplayId, Id } from "~/types/settings";
 
 import Const from "~/constants";
 import { canUseLocalStorage, getLocalStorageItem, setLocalStorageItem } from "~/libs/storage";
@@ -111,6 +111,31 @@ export function setFinalEpisodeLabel(enabled: boolean) {
   }
   const settings = readSettings();
   settings.finalEpisodeLabel = enabled;
+  writeSettings(settings);
+}
+
+/** 壊れた値を除いたチャンネルの一覧。配列でなければ null */
+export function parseChannels(input: unknown): ChannelSetting[] | null {
+  if (!Array.isArray(input)) return null;
+  return input
+    .filter((item): item is ChannelSetting => typeof item?.annictId === "number" && typeof item?.name === "string")
+    .map(({ annictId, name }) => ({ annictId, name }));
+}
+
+/** 自分が見るチャンネル。未設定なら null（すべて外したときは空配列） */
+export function getMyChannels(): ChannelSetting[] | null {
+  if (!canUseLocalStorage()) {
+    return null;
+  }
+  return parseChannels(readSettings().channels);
+}
+
+export function setMyChannels(channels: ChannelSetting[]) {
+  if (!canUseLocalStorage()) {
+    return;
+  }
+  const settings = readSettings();
+  settings.channels = channels;
   writeSettings(settings);
 }
 

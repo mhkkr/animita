@@ -1,7 +1,7 @@
-import type { DisplayId } from "~/types/settings";
+import type { ChannelSetting, DisplayId } from "~/types/settings";
 
 import Const from "~/constants";
-import { ANIME_PAGE_STATUS_OPTIONS, displays } from "~/libs/settings";
+import { ANIME_PAGE_STATUS_OPTIONS, displays, parseChannels } from "~/libs/settings";
 import { canUseLocalStorage, getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from "~/libs/storage";
 
 /** 接頭辞を付ける前のキー。値は animita- 付きへ移してから消す */
@@ -23,6 +23,7 @@ type StoredSettings = {
     media?: string[];
     statuses?: string[];
   };
+  channels?: ChannelSetting[];
   episodeRatingColor?: boolean;
   finalEpisodeLabel?: boolean;
 };
@@ -94,6 +95,11 @@ function keepCurrentSettings(input: unknown): StoredSettings {
     if (Object.keys(kept).length > 0) {
       next.displays = kept;
     }
+  }
+
+  const channels = parseChannels(source.channels);
+  if (channels) {
+    next.channels = channels;
   }
 
   if (typeof source.episodeRatingColor === "boolean") {

@@ -1,3 +1,8 @@
+export type ChannelSetting = {
+  annictId: number;
+  name: string;
+};
+
 export interface Setting {
   displays?: {
     ["episode-comments"]?: string;
@@ -12,6 +17,7 @@ export interface Setting {
     media?: string[];
     statuses?: string[];
   };
+  channels?: ChannelSetting[];
   episodeRatingColor?: boolean;
   finalEpisodeLabel?: boolean;
 }

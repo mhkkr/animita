@@ -10,15 +10,21 @@ import {
   currentSeasonWorksGql,
   type SeasonWork,
 } from "~/features/apollo/gql/query/currentSeasonWorksGql";
+import type { StatusState } from "~/features/apollo/generated-types";
+import { useSelectedChannels } from "~/features/apollo/hooks/useSelectedChannels";
+import { useWorkChannels } from "~/features/apollo/hooks/useWorkChannels";
 
 import Icons from "~/components/icons/Icons";
 import { RingSpinner } from "~/components/spinners/Spinner";
 import AnimeWorkItem from "~/components/animes/AnimeWorkItem";
+import Status from "~/components/animes/AnimeStatus";
+import WorkChannels, { ChannelSettingLink } from "~/components/animes/WorkChannels";
 
 import Const from "~/constants";
 import { worksSeasonFromPathname, worksSeasonHref } from "~/libs/worksTab";
 import { currentSeason, seasonFromKey, seasonsBetween, shiftSeason, type Season } from "~/libs/season";
 import { getWorksFilter, setWorksFilter } from "~/libs/settings";
+import { useMyChannels } from "~/libs/useMyChannels";
 
 const SEASON_WORKS_LIMIT = 500;
 
@@ -94,6 +100,8 @@ export default function AnimeWorks() {
   const [works, setWorks] = useState<SeasonWork[]>(() => readSeasonWorks(client, season.key) ?? []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // ステータスを変えた作品は、絞り込みから外れても、絞り込み直すまで残す（続けてチャンネルを選べるように）
+  const [changedIds, setChangedIds] = useState<Set<number>>(() => new Set());
   const [loadedSeasonKey, setLoadedSeasonKey] = useState(season.key);
 
   useEffect(() => {
@@ -109,6 +117,7 @@ export default function AnimeWorks() {
     setWorks(readSeasonWorks(client, season.key) ?? []);
     setError(null);
     setLoading(true);
+    setChangedIds(new Set());
   }
 
   useEffect(() => {
@@ -155,8 +164,26 @@ export default function AnimeWorks() {
     };
   }, [active, client, season.key]);
 
-  const visibleWorks = works.filter((work) => mediaFilters.has(work.media) && statusFilters.has(statusFilterId(work)));
+  const visibleWorks = works.filter((work) => (
+    mediaFilters.has(work.media) && (statusFilters.has(statusFilterId(work)) || changedIds.has(work.annictId))
+  ));
   const showLoading = !filtersReady || (loading && works.length === 0);
+
+  const selectedChannels = useSelectedChannels();
+  const myChannels = useMyChannels(selectedChannels);
+  const workChannels = useWorkChannels(
+    visibleWorks.map((work) => work.annictId),
+    active && filtersReady && !!myChannels && myChannels.length > 0,
+  );
+
+  const handleStatusChanged = (annictId: number, state: StatusState) => {
+    setWorks((current) => current.map((work) => (
+      work.annictId === annictId ? { ...work, viewerStatusState: state } : work
+    )));
+    setChangedIds((current) => new Set(current).add(annictId));
+    // 以前に選んだチャンネルが残っていることがあるので、取り直す
+    selectedChannels.refetch();
+  };
 
   const scrollToTop = () => {
     window.scrollTo(0, 0);
@@ -181,6 +208,7 @@ export default function AnimeWorks() {
       setWorksFilter("statuses", DEFAULT_STATUS_FILTERS.filter((value) => next.has(value)));
       return next;
     });
+    setChangedIds(new Set());
     scrollToTop();
   };
 
@@ -306,11 +334,33 @@ export default function AnimeWorks() {
           {visibleWorks.length.toLocaleString("ja-JP")}件が見つかりました。
         </p>
       )}
+      {!showLoading && visibleWorks.length > 0 && myChannels?.length === 0 && (
+        <p className="px-4 py-2 text-center text-xs border-b dark:border-stone-700">
+          <ChannelSettingLink />と、番組情報があるかを一覧で確認できます。
+        </p>
+      )}
       {!showLoading && visibleWorks.length > 0 && (
         <ul>
           {visibleWorks.map((work) => (
             <li key={work.annictId} className="border-b dark:border-stone-700">
-              <AnimeWorkItem work={work} />
+              <AnimeWorkItem work={work} showStatus={false}>
+                <div className="relative z-1 mt-2 w-fit">
+                  <Status
+                    work={work}
+                    compact
+                    onChanged={(state) => handleStatusChanged(work.annictId, state)}
+                  />
+                </div>
+                <div className="mt-2">
+                  <WorkChannels
+                    annictId={work.annictId}
+                    statusState={work.viewerStatusState}
+                    channels={myChannels?.length === 0 ? [] : workChannels[work.annictId]}
+                    myChannels={myChannels}
+                    selected={selectedChannels}
+                  />
+                </div>
+              </AnimeWorkItem>
             </li>
           ))}
         </ul>

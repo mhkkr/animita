@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useQuery } from "@apollo/client/react";
 import { searchWorksGql } from "~/features/apollo/gql/query/searchWorksGql";
 import { useLibraryEntryDetail } from "~/features/apollo/hooks/useLibraryEntryDetail";
+import { useSelectedChannels } from "~/features/apollo/hooks/useSelectedChannels";
 import type {
   LibraryEntryDetailQuery,
   Work,
@@ -21,14 +22,17 @@ import BackButton from "~/components/buttons/BackButton";
 import { RingSpinner } from "~/components/spinners/Spinner";
 
 import Status from "~/components/animes/AnimeStatus";
+import WorkChannels, { ChannelSettingLink } from "~/components/animes/WorkChannels";
 import Thumbnail from "~/components/animes/AnimeThumbnail";
 import AllEpisodes from "~/components/animes/AnimeAllEpisodes";
 import Episodes from "~/components/animes/AnimeEpisodes";
 import WorkRecords from "~/components/animes/AnimeWorkRecords";
 import RelatedWorks from "~/components/animes/AnimeRelatedWorks";
-import { Link, Channel, Staff, Cast, StreamServices } from "~/components/animes/AnimeInfo";
+import { Link, Staff, Cast, StreamServices } from "~/components/animes/AnimeInfo";
 
 import Const from "~/constants";
+import { channelsOf } from "~/libs/channels";
+import { useMyChannels } from "~/libs/useMyChannels";
 
 function SetStatusState({ work }: { work: Work }) {
   const setStatusStateId = useSetAtom(statusStateIdAtom);
@@ -138,6 +142,9 @@ export default function AnimeDetail({
     fetchPolicy: "cache-and-network",
   });
 
+  const selectedChannels = useSelectedChannels();
+  const myChannels = useMyChannels(selectedChannels);
+
   const work = (worksData?.searchWorks?.nodes?.[0] as Work | undefined)
     ?? initialWork
     ?? null;
@@ -177,7 +184,7 @@ export default function AnimeDetail({
                   <h1 className="font-bold text-lg">{work.title}</h1>
                 </div>
                 <div className="shrink-0 order-first sm:order-0">
-                  <Status work={work} />
+                  <Status work={work} onChanged={selectedChannels.refetch} />
                 </div>
               </div>
               <div className="px-4 mt-4">
@@ -186,9 +193,19 @@ export default function AnimeDetail({
                   <li>評価数：{work.reviewsCount}</li>
                   <li>{work.seasonYear}年{Const.SEASON_LIST.find(season => season.id === work.seasonName)?.label}</li>
                   <li>{work.media}</li>
-                  <li><Channel work={work} libraryEntries={libraryEntries} /></li>
                 </ul>
                 <Staff work={work} />
+                <div className="mt-3">
+                  <WorkChannels
+                    annictId={work.annictId}
+                    statusState={work.viewerStatusState}
+                    channels={channelsOf(work.programs)}
+                    myChannels={myChannels}
+                    selected={selectedChannels}
+                    nextChannel={libraryEntries?.viewer?.libraryEntries?.nodes?.find((node) => node?.work.annictId === work.annictId)?.nextProgram?.channel}
+                  />
+                  {myChannels?.length === 0 && <p className="mt-1 text-xs"><ChannelSettingLink /></p>}
+                </div>
               </div>
               <DetailTabs work={work} libraryEntries={libraryEntries} />
             </>

@@ -1,7 +1,6 @@
 'use client';
 
 import type { Cast, Work } from '~/features/apollo/generated-types';
-import type { LibraryEntriesData } from '~/types/libraryEntries';
 
 import Icons from '~/components/icons/Icons';
 import { streamSearchUrl, streamServiceNames } from '~/libs/streams';
@@ -59,11 +58,6 @@ export function Link({ work }: { work: Work }) {
       />
     </ul>
   );
-}
-
-export function Channel({ work, libraryEntries }: { work: Work, libraryEntries?: LibraryEntriesData }) {
-  const entry = libraryEntries?.viewer?.libraryEntries?.nodes?.find(node => node?.work.annictId === work.annictId);
-  return <>{entry?.nextProgram?.channel.name}</>;
 }
 
 export function Staff({ work }: { work: Work }) {

@@ -1,6 +1,7 @@
 export const STREAM_SEPARATOR = " / ";
 
-const STREAM_GROUPS = new Set(["動画サービス", "ABEMA"]);
+/** 動画配信サービスのチャンネルグループ */
+export const STREAM_GROUPS = new Set(["動画サービス", "ABEMA"]);
 
 type StreamProgram = {
   channel?: {

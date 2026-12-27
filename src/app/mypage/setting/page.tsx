@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import MyCache from "~/components/mypages/settings/MyCache";
 import MyAnimeStatuses from "~/components/mypages/settings/MyAnimeStatuses";
+import MyChannels from "~/components/mypages/settings/MyChannels";
 import MyDisplays from "~/components/mypages/settings/MyDisplays";
 import MyMute from "~/components/mypages/settings/MyMute";
 
@@ -17,6 +18,7 @@ export default function MyPage() {
   return (
     <div className="*:pt-4 [&>*:not(:first-child)]:mt-4 [&>*:not(:first-child)]:border-t [&>*:not(:first-child)]:dark:border-stone-700">
         <MyAnimeStatuses />
+        <MyChannels />
         <MyDisplays />
         <MyMute />
         <MyCache />

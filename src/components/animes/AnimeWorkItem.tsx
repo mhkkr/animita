@@ -45,15 +45,18 @@ function statusOf(state?: StatusState | null) {
 export default function AnimeWorkItem({
   work,
   showStatus = true,
+  children,
 }: {
   work: AnimeWorkItemData;
   showStatus?: boolean;
+  /** 作品名の下に置くボタンやリンク */
+  children?: React.ReactNode;
 }) {
   const season = seasonLabel(work);
   const status = !showStatus || work.viewerStatusState === undefined ? null : statusOf(work.viewerStatusState);
 
   return (
-    <Link href={`/anime/${work.annictId}`} className="flex items-start gap-4 p-4 hover:bg-stone-500/30">
+    <div className="relative flex items-start gap-4 p-4 hover:bg-stone-500/30">
       <MalThumb
         malAnimeId={work.malAnimeId}
         ogpUrl={work.image?.facebookOgImageUrl ?? work.ogpUrl}
@@ -69,14 +72,18 @@ export default function AnimeWorkItem({
           {typeof work.watchersCount === "number" && <span>視聴者 {work.watchersCount.toLocaleString("ja-JP")}</span>}
           {typeof work.reviewsCount === "number" && <span>評価 {work.reviewsCount.toLocaleString("ja-JP")}</span>}
         </p>
-        <p className="mt-1 font-bold">{work.title}</p>
+        <p className="mt-1 font-bold">
+          {/* 行全体をリンクにしつつ、children のボタンは別に押せるようにする */}
+          <Link href={`/anime/${work.annictId}`} className="after:content-[''] after:absolute after:inset-0">{work.title}</Link>
+        </p>
         {status && (
           <p className={`mt-1.5 flex items-center gap-0.5 text-xs ${status.color}`}>
             <Icons id={`${status.id}_CURRENT`} type="status_state" className="text-[1.25em]" aria-hidden="true" />
             {status.label}
           </p>
         )}
+        {children}
       </div>
-    </Link>
+    </div>
   );
 }
